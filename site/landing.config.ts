@@ -30,6 +30,7 @@ const body = `
 <header class="bar">
   <p class="mark"><img src="/icon.svg" width="28" height="28" alt=""> FileManager</p>
   <nav aria-label="Sections">
+    <a class="guide-link" href="/docs/">Guide</a>
     <a href="#screenshots">Screenshots</a>
     <a href="#download">Download</a>
     <a href="#tested">Tested</a>
@@ -162,6 +163,101 @@ const body = `
 const title = "SubZeroDev FileManager: a file manager for your own Windows machines";
 const description = "A preview Windows 11 file manager for this PC and, from a desktop app or browser, your other machines.";
 
+const guide = `
+<header class="bar">
+  <a class="mark" href="/"><img src="/icon.svg" width="28" height="28" alt=""> FileManager</a>
+  <nav aria-label="Sections">
+    <a class="guide-link" href="/docs/" aria-current="page">Guide</a>
+    <a href="/#screenshots">Screenshots</a>
+    <a href="/#download">Download</a>
+    <a href="/#tested">Tested</a>
+    <a href="/#privacy">Privacy</a>
+  </nav>
+</header>
+<main class="guide">
+  <section class="hero">
+    <p class="tag">Guide &middot; ${version}</p>
+    <h1>Setting up FileManager</h1>
+    <p class="lead">Browsing this PC needs no setup. Sharing folders with your other machines does.</p>
+    <ul class="toc">
+      <li><a href="#local">This PC</a></li>
+      <li><a href="#share">Share folders</a></li>
+      <li><a href="#browser">From a browser</a></li>
+      <li><a href="#app">From the desktop app</a></li>
+      <li><a href="#accounts">Accounts and backup</a></li>
+      <li><a href="#commands">Command summary</a></li>
+    </ul>
+  </section>
+
+  <section id="local">
+    <h2>This PC</h2>
+    <div>
+      <p>Install with <a href="${file(setup)}">Setup</a> and open FileManager. It lists your drives as you, with no host and no sign-in. Type a folder path and press Enter to go there. You can create folders, rename, move, copy and permanently delete.</p>
+    </div>
+  </section>
+
+  <section id="share">
+    <h2>Share folders from one machine</h2>
+    <div>
+      <p>This uses the per-user install and needs no administrator prompt. It uses the built-in sign-in: a password and an authenticator app. With Setup, <code>fmadmin.exe</code> is not on your PATH: run these in PowerShell from <code>%LOCALAPPDATA%\\SubZeroDev.FileManager\\current</code>, typing <code>.\\fmadmin</code>. Replace <code>files.example.lan</code> with a name your other machines resolve to this one.</p>
+      <pre tabindex="0"><code>.\\fmadmin init --user --bundled-issuer --host-id files --audience api://files --hostname files.example.lan --port 8443
+.\\fmadmin issuer enrol alex --user
+.\\fmadmin root add --user --id docs --name Documents --path D:\\Documents
+.\\fmadmin grant add --user --account alex --root docs --descendants --permission FileManager.Files.Browse
+.\\fmadmin permissions --user</code></pre>
+      <p>Then choose <em>Exit</em> on the tray icon and start FileManager again, so it starts sharing.</p>
+      <ul>
+        <li><code>enrol</code> prints a one-time link. Open it, set a password and add the code to your authenticator app.</li>
+        <li><code>Browse</code> only lists. For changes, add more <code>--permission</code> options to the grant; <code>permissions</code> lists the names.</li>
+        <li>Allow FileManager when Windows Firewall asks.</li>
+        <li>Sharing stops when you sign out of Windows. A locked screen is fine.</li>
+      </ul>
+      <p class="warning">Without <code>--thumbprint</code>, setup makes a self-signed certificate. Other machines do not trust it until you import its public part, <code>host.cer</code> from the host&rsquo;s data folder, on each of them.</p>
+    </div>
+  </section>
+
+  <section id="browser">
+    <h2>Connect from a browser</h2>
+    <div>
+      <p>Open <code>https://files.example.lan:8443/</code>, choose <strong>Sign in</strong> and use your password and code. You see only the shared folders you were granted. Uploading and downloading through the browser are not supported.</p>
+    </div>
+  </section>
+
+  <section id="app">
+    <h2>Connect from the desktop app</h2>
+    <div>
+      <p>On the other machine, create <code>%LOCALAPPDATA%\\SubZeroDev\\FileManager\\client.json</code>:</p>
+      <pre tabindex="0"><code>{
+  "host": "https://files.example.lan:8443/",
+  "authority": "https://files.example.lan:8443/",
+  "clientId": "Native",
+  "audience": "api://files"
+}</code></pre>
+      <p>Restart the app and choose <strong>Sign in</strong>. With this file present the app is a client of that host; remove the file to browse this PC again.</p>
+    </div>
+  </section>
+
+  <section id="accounts">
+    <h2>Accounts and backup</h2>
+    <div>
+      <ul>
+        <li><code>fmadmin issuer list --user</code> lists accounts.</li>
+        <li><code>fmadmin issuer reset alex --user</code> prints a new link and ends that account&rsquo;s sessions.</li>
+        <li><code>fmadmin issuer backup accounts.bak --user</code> saves accounts and keys under a passphrase. <strong>Keep one somewhere else:</strong> without it, a lost machine means enrolling again.</li>
+        <li><code>fmadmin issuer restore accounts.bak --user</code> restores it, with sharing stopped.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="commands">
+    <h2>Command summary</h2>
+    <div>
+      <p><code>fmadmin</code> on its own lists every command and option. Also useful: <code>show --user</code> (current settings), <code>root remove</code>, <code>grant remove</code> and <code>operator add</code>. To run sharing as a Windows service for the whole machine, install the service package and run the same commands from an elevated prompt without <code>--user</code>, then <code>fmadmin start</code>. Read the <a href="/#tested">known problems</a> first.</p>
+    </div>
+  </section>
+</main>
+<footer>SubZeroDev FileManager by <a href="https://subzerodev.com/">SubZeroDev</a></footer>`;
+
 export default defineLandingPage({
   styles: ["site/page.css"],
   routes: [
@@ -175,6 +271,15 @@ export default defineLandingPage({
         openGraph: { title, description, type: "website", url: site, imageUrl: `${site}listing.png`, imageWidth: 1200, imageHeight: 850 },
         icons: [{ rel: "icon", href: "/icon.svg", type: "image/svg+xml" }],
         themeColor: "#f7f4ec",
+      },
+    },
+    {
+      path: "/docs/",
+      body: guide,
+      metadata: {
+        title: "Setting up SubZeroDev FileManager",
+        description: "Share folders from one machine and reach them from a browser or the desktop app.",
+        canonicalUrl: "https://filemanager.subzerodev.com/docs/",
       },
     },
   ],
