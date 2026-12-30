@@ -253,3 +253,13 @@ footer {
     padding-top: 2rem;
   }
 }
+
+.guide .toc { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 0; list-style: none; }
+.guide li + li { margin-top: .35rem; }
+.guide section p, .guide section li, .guide dd { max-width: 46rem; }
+a.mark { text-decoration: none; }
+nav a[aria-current="page"] { text-decoration: underline; }
+.guide pre { max-width: 100%; overflow-x: auto; }
+.guide > section > div { min-width: 0; }
+.guide pre, .guide pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide .toc li + li { margin-top: 0; }
